@@ -1,0 +1,93 @@
+{% liquid
+  assign charm_collection = block.settings.charm_collection
+  assign max_products = block.settings.max_products | default: 24
+  assign config_id = 'stacked-configurator-config-' | append: block.id
+%}
+
+{{ 'stacked-configurator.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'stacked-configurator.js' | asset_url }}" type="module" defer></script>
+
+<div class="stacked-configurator-block" {{ block.shopify_attributes }}>
+  {% if charm_collection == blank %}
+    <div style="padding: 24px; border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 12px; background: #ffffff; color: #333333;">
+      <p style="margin: 0 0 8px; font-size: 18px;">Choose a charm collection to render the configurator.</p>
+      <p style="margin: 0; font-size: 14px; color: #666666;">Set the collection in the app block settings and make sure each product has a <code>custom.charm_model</code> file metafield.</p>
+    </div>
+  {% else %}
+    <div
+      id="stacked-configurator-{{ block.id }}"
+      data-stacked-configurator-root
+      data-config-id="{{ config_id }}"
+      style="min-height: 720px;"
+    ></div>
+
+    <script id="{{ config_id }}" type="application/json">
+      {
+        "bandModelUrl": {{ 'whoop-with-clasps-2.glb' | asset_url | json }},
+        "mobileOptimized": {{ block.settings.mobile_optimized | json }},
+        "cartUrl": {{ routes.cart_url | json }},
+        "redirectToCart": {{ block.settings.redirect_to_cart | json }},
+        "charms": [
+          {% assign needs_comma = false %}
+          {% for product in charm_collection.products limit: max_products %}
+            {% assign variant = product.selected_or_first_available_variant %}
+            {% assign model_file = product.metafields.custom.charm_model.value %}
+            {% if variant != blank and model_file != blank %}
+              {% if needs_comma %},{% endif %}
+              {
+                "id": {{ product.handle | json }},
+                "shopify_product_id": {{ product.id | json }},
+                "shopify_variant_id": {{ variant.id | json }},
+                "name": {{ product.title | json }},
+                "description": {{ product.description | strip_html | json }},
+                "price": {{ product.price | divided_by: 100.0 | json }},
+                "model_url": {{ model_file | file_url | json }},
+                "thumbnail_url": {{ product.featured_image | image_url: width: 320 | default: ('stacked-logo.png' | asset_url) | json }},
+                "category": {{ product.metafields.custom.charm_category.value | default: product.type | handleize | json }},
+                "in_stock": {{ product.available | json }},
+                "created_at": {{ product.created_at | date: "%Y-%m-%dT%H:%M:%S%z" | json }},
+                "updated_at": {{ product.updated_at | date: "%Y-%m-%dT%H:%M:%S%z" | json }}
+              }
+              {% assign needs_comma = true %}
+            {% endif %}
+          {% endfor %}
+        ]
+      }
+    </script>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Stacked 3D Configurator",
+  "target": "section",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "charm_collection",
+      "label": "Charm collection"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "Maximum products",
+      "min": 6,
+      "max": 48,
+      "step": 6,
+      "default": 24
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_optimized",
+      "label": "Prioritize mobile performance",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "redirect_to_cart",
+      "label": "Redirect to cart after add",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

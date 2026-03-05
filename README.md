@@ -1,78 +1,59 @@
-# Shopify App Template - Extension only
+# Stacked Shopify Extension
 
-This is a template for building an [extension-only Shopify app](https://shopify.dev/docs/apps/build/app-extensions/build-extension-only-app). It contains the basics for building a Shopify app that uses only app extensions.
+This app now includes a theme app extension at [blocks/stacked-3d-configurator.liquid](/Users/enisgjini/Desktop/stacked-v2/stackd-configurator/extensions/stackd-3d-configurator/blocks/stacked-3d-configurator.liquid) that mounts the existing React 3D configurator inside a Shopify theme section.
 
-This template doesn't include a server or the ability to embed a page in the Shopify Admin. If you want either of these capabilities, choose the [Remix app template](https://github.com/Shopify/shopify-app-template-remix) instead.
+## What It Does
 
-Whether you choose to use this template or another one, you can use your preferred package manager and the Shopify CLI with [these steps](#installing-the-template).
+- Loads the 3D Whoop band with up to 6 slot anchors.
+- Lets customers add, remove, and reposition charms.
+- Keeps the existing "Your Selection" / set-management UI from the React configurator.
+- Adds selected charms to Shopify cart as distinct line items through `/cart/add.js`.
+- Uses slot-local placement values so the current working charm placement flow is preserved.
 
-## Benefits
+## Theme Requirements
 
-Shopify apps are built on a variety of Shopify tools to create a great merchant experience. The [create an app](https://shopify.dev/docs/apps/getting-started/create) tutorial in our developer documentation will guide you through creating a Shopify app.
+Each charm product in the selected collection should provide:
 
-This app template does little more than install the CLI and scaffold a repository.
+- `featured_image` for the thumbnail
+- `custom.charm_model` metafield as a Shopify file reference pointing to the charm `.glb`
+- optional `custom.charm_category` metafield for filter grouping
 
-## Getting started
+The app block itself ships the base band model asset.
 
-### Requirements
+## Build The Extension Assets
 
-1. You must [download and install Node.js](https://nodejs.org/en/download/) if you don't already have it.
-1. You must [create a Shopify partner account](https://partners.shopify.com/signup) if you don’t have one.
-1. You must create a store for testing if you don't have one, either a [development store](https://help.shopify.com/en/partners/dashboard/development-stores#create-a-development-store) or a [Shopify Plus sandbox store](https://help.shopify.com/en/partners/dashboard/managing-stores/plus-sandbox-store).
+From the repo root:
 
-### Installing the template
-
-This template can be installed using your preferred package manager:
-
-Using yarn:
-
-```shell
-yarn create @shopify/app
+```sh
+pnpm build:theme-extension
 ```
 
-Using npm:
+That writes the storefront bundle and copied static assets into:
 
-```shell
-npm init @shopify/app@latest
+- [assets](/Users/enisgjini/Desktop/stacked-v2/stackd-configurator/extensions/stackd-3d-configurator/assets)
+
+## Run Shopify CLI
+
+From [stackd-configurator](/Users/enisgjini/Desktop/stacked-v2/stackd-configurator):
+
+```sh
+pnpm dev
 ```
 
-Using pnpm:
+or deploy with:
 
-```shell
-pnpm create @shopify/app@latest
+```sh
+pnpm deploy
 ```
 
-This will clone the template and install the required dependencies.
+## Merchant Setup
 
-#### Local Development
+1. Add the `Stacked 3D Configurator` app block to a theme section.
+2. Pick the collection that contains the charm products.
+3. Make sure the products have the `custom.charm_model` metafield filled in.
+4. Publish the app extension.
 
-[The Shopify CLI](https://shopify.dev/docs/apps/tools/cli) connects to an app in your Partners dashboard. It provides environment variables and runs commands in parallel.
+## Notes
 
-You can develop locally using your preferred package manager. Run one of the following commands from the root of your app.
-
-Using yarn:
-
-```shell
-yarn dev
-```
-
-Using npm:
-
-```shell
-npm run dev
-```
-
-Using pnpm:
-
-```shell
-pnpm run dev
-```
-
-Open the URL generated in your console. Once you grant permission to the app, you can start development (such as generating extensions).
-
-## Developer resources
-
-- [Introduction to Shopify apps](https://shopify.dev/docs/apps/getting-started)
-- [App extensions](https://shopify.dev/docs/apps/build/app-extensions)
-- [Extension only apps](https://shopify.dev/docs/apps/build/app-extensions/build-extension-only-app)
-- [Shopify CLI](https://shopify.dev/docs/apps/tools/cli)
+- The storefront mount uses the same configurator component as local development, but injects Shopify collection data and Shopify cart submission.
+- Mobile performance is prioritized through the block setting and lower shadow resolution in the 3D scene.
