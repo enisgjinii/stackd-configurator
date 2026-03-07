@@ -57,3 +57,5 @@ pnpm deploy
 
 - The storefront mount uses the same configurator component as local development, but injects Shopify collection data and Shopify cart submission.
 - Mobile performance is prioritized through the block setting and lower shadow resolution in the 3D scene.
+- The configurator now reads and writes shareable stack URLs with the `stack` query param. Example: `/pages/configurator?stack=heart-charm,star-charm,,,camera-charm,`.
+- That same URL format can be used for "Shop this stack" buttons so a premade selection opens preloaded in the configurator.
